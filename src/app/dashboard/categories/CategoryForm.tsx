@@ -98,7 +98,7 @@ useEffect(() => {
     e.preventDefault();
     
     // Validate all fields
-    const validation = validateCategory(formData);
+    const validation = validateCategory(formData, !!initialData);
     setErrors(validation.errors);
     
     // Mark all fields as touched

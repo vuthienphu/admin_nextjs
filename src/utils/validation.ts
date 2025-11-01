@@ -4,7 +4,7 @@ export interface ValidationResult {
   errors: Record<string, string>;
 }
 
-export const validateCategory = (data: any): ValidationResult => {
+export const validateCategory = (data: any, isUpdate = false): ValidationResult => {
   const errors: Record<string, string> = {};
 
   if (!data.name || data.name.trim() === '') {
@@ -15,14 +15,24 @@ if (data.description && data.description.length > 255) {
     errors.description = 'Mô tả không được vượt quá 255 ký tự';
   }
 
-  if (!data.image) {
-    errors.image = 'Ảnh là bắt buộc';
-  } else {
+  if (!isUpdate) {
+    if (!data.image) {
+      errors.image = 'Ảnh là bắt buộc';
+    } else {
+      const allowedTypes = ['image/jpeg', 'image/png'];
+      const maxSize = 2 * 1024 * 1024;
+      if (!allowedTypes.includes(data.image.type)) {
+        errors.image = 'Chỉ chấp nhận các định dạng ảnh: JPG, PNG';
+      } else if (data.image.size > maxSize) {
+        errors.image = 'Kích thước ảnh phải nhỏ hơn 2MB';
+      }
+    }
+  } else if (data.image) {
+    // Nếu có chọn ảnh mới khi update thì vẫn kiểm tra định dạng
     const allowedTypes = ['image/jpeg', 'image/png'];
-    const maxSize = 2 * 1024 * 1024; // 2MB
-
+    const maxSize = 2 * 1024 * 1024;
     if (!allowedTypes.includes(data.image.type)) {
-      errors.image = 'Chỉ chấp nhận các định dạng ảnh: JPG, PNG, WEBP, GIF';
+      errors.image = 'Chỉ chấp nhận các định dạng ảnh: JPG, PNG';
     } else if (data.image.size > maxSize) {
       errors.image = 'Kích thước ảnh phải nhỏ hơn 2MB';
     }
@@ -34,7 +44,7 @@ if (data.description && data.description.length > 255) {
   };
 };
 
-export const validateProduct = (data: any): ValidationResult => {
+export const validateProduct = (data: any, isUpdate = false): ValidationResult => {
   const errors: Record<string, string> = {};
 
   if (!data.name || data.name.trim() === '') {
@@ -49,7 +59,7 @@ export const validateProduct = (data: any): ValidationResult => {
    errors.size = 'Vui lòng chọn size';
   }
 
- if (
+ if (!data.original_price ||
   data.original_price === undefined ||
   data.original_price === null ||
   isNaN(Number(data.original_price)) ||
@@ -58,7 +68,7 @@ export const validateProduct = (data: any): ValidationResult => {
   errors.original_price = 'Giá phải là một số và lớn hơn hoặc bằng 0';
 }
 
-if (
+if (!data.discount_percent ||
   data.discount_percent === undefined ||
   data.discount_percent === null ||
   isNaN(Number(data.discount_percent)) ||
@@ -68,7 +78,7 @@ if (
   errors.discount_percent = 'Giảm giá phải là một số và lớn hơn hoặc bằng 0 và nhỏ hơn bằng 100';
 }
 
-if (
+if (!data.quantity ||
   data.quantity === undefined ||
   data.quantity === null ||
   isNaN(Number(data.quantity)) ||
@@ -79,15 +89,25 @@ if (
 
 
   if (!data.category_id) {
-    errors.size = 'Vui lòng chọn danh mục';
+    errors.category_id = 'Vui lòng chọn danh mục';
   }
 
-  if (!data.image) {
-    errors.image = 'Ảnh là bắt buộc';
-  } else {
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
-    const maxSize = 2 * 1024 * 1024; // 2MB
-
+  if (!isUpdate) {
+    if (!data.image) {
+      errors.image = 'Ảnh là bắt buộc';
+    } else {
+      const allowedTypes = ['image/jpeg', 'image/png'];
+      const maxSize = 2 * 1024 * 1024;
+      if (!allowedTypes.includes(data.image.type)) {
+        errors.image = 'Chỉ chấp nhận các định dạng ảnh: JPG, PNG';
+      } else if (data.image.size > maxSize) {
+        errors.image = 'Kích thước ảnh phải nhỏ hơn 2MB';
+      }
+    }
+  } else if (data.image) {
+    // Nếu có chọn ảnh mới khi update thì vẫn kiểm tra định dạng
+    const allowedTypes = ['image/jpeg', 'image/png'];
+    const maxSize = 2 * 1024 * 1024;
     if (!allowedTypes.includes(data.image.type)) {
       errors.image = 'Chỉ chấp nhận các định dạng ảnh: JPG, PNG';
     } else if (data.image.size > maxSize) {

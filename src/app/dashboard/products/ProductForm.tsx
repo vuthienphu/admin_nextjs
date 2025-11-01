@@ -77,8 +77,22 @@ export const ProductForm: React.FC<ProductFormProps> = ({
         }
       } else {
         setFormData(prev => {
-          if (prev.name || prev.description || prev.image ||prev.original_price||prev.discount_percent||prev.size||prev.quantity||prev.category_id) {
-            return { name: '', description: '', image: null, original_price:0, discount_percent:0, size:'', quantity:0, category_id:0 };
+          if (prev.name || 
+            prev.description || 
+            prev.image ||
+            prev.original_price||
+            prev.discount_percent||
+            prev.size||
+            prev.quantity||
+            prev.category_id) {
+            return { name: '', 
+              description: '',
+              image: null, 
+              original_price:0, 
+              discount_percent:0, 
+              size:'', 
+              quantity:0, 
+              category_id:0 };
           }
           return prev;
         });
@@ -97,22 +111,42 @@ export const ProductForm: React.FC<ProductFormProps> = ({
 
   const handleInputChange = (field: string, value: any) => {
     const numericFields = ['original_price', 'discount_percent', 'quantity','category_id'];
-  const newValue = numericFields.includes(field) ? Number(value) : value;
+ const newValue =
+  numericFields.includes(field) && value !== ''
+    ? Number(value)
+    : value;
    setFormData(prev => ({ ...prev, [field]: newValue }));
     
     // Clear error when user starts typing
     if (errors[field]) {
       setErrors(prev => ({ ...prev, [field]: '' }));
+    } // Nếu là số → loại bỏ số 0 ở đầu
+  if (numericFields.includes(field)) {
+    // Giữ rỗng nếu người dùng xóa hết
+    if (value === '') {
+      setFormData(prev => ({ ...prev, [field]: '' }));
+    } else {
+      // Loại bỏ số 0 ở đầu, nhưng vẫn giữ '0' nếu giá trị là 0
+      const cleanedValue = value.toString().replace(/^0+(?=\d)/, '');
+      setFormData(prev => ({ ...prev, [field]: Number(cleanedValue) }));
     }
+  } else {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  }
+
+  // Clear error khi người dùng gõ lại
+  if (errors[field]) {
+    setErrors(prev => ({ ...prev, [field]: '' }));
+  }
   };
 
   const handleBlur = (field: string) => {
     setTouched(prev => ({ ...prev, [field]: true }));
     
     // Validate single field
-    const validation = validateProduct(formData);
+    const validation = validateProduct(formData, );
     if (validation.errors[field]) {
-      setErrors(prev => ({ ...prev, [field]: validation.errors[field] }));
+      setErrors(prev => ({ ...prev, [field]: validation.errors[field]}));
     }
   };
 
@@ -120,7 +154,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
     e.preventDefault();
     
     // Validate all fields
-    const validation = validateProduct(formData);
+    const validation = validateProduct(formData,!!initialData);
     setErrors(validation.errors);
     
     // Mark all fields as touched
@@ -235,35 +269,72 @@ export const ProductForm: React.FC<ProductFormProps> = ({
           </div>
 
           <div className="grid grid-cols-2 gap-4 mb-4">
-            <Input
-              label="Giá gốc"
-              name="original_price"
-              type="number"
-              value={formData.original_price}
-              onChange={(e) => handleInputChange('original_price', Number(e.target.value))}
-              onBlur={() => handleBlur('original_price')}
-              error={touched.original_price ? errors.original_price : ''}
-            />
+           <Input
+  label="Giá gốc"
+  name="original_price"
+  type="number"
+  value={formData.original_price}
+  onFocus={(e) => {
+    // Nếu mặc định là 0 → xóa 0 khi người dùng bắt đầu nhập
+    if (e.target.value === '0') {
+      e.target.value = '';
+    }
+  }}
+  onBlur={(e) => {
+    // Nếu người dùng xóa hết → trả lại 0
+    if (e.target.value === '') {
+      handleInputChange('original_price', 0);
+    } else {
+      handleInputChange('original_price', e.target.value);
+    }
+    handleBlur('original_price');
+  }}
+  onChange={(e) => handleInputChange('original_price', e.target.value)}
+  error={touched.original_price ? errors.original_price : ''}
+/>
 
-            <Input
-              label="Số lượng "
-              name="quantity"
-              type="number"
-              value={formData.quantity}
-              onChange={(e) => handleInputChange('quantity', Number(e.target.value))}
-              onBlur={() => handleBlur('quantity')}
-              error={touched.quantity ? errors.quantity : ''}
-            />
 
-            <Input
-              label="Giảm giá"
-              name="discount_percent"
-              type="number"
-              value={formData.discount_percent}
-              onChange={(e) => handleInputChange('discount_percent', Number(e.target.value))}
-              onBlur={() => handleBlur('discount_percent')}
-              error={touched.discount_percent ? errors.discount_percent : ''}
-            />
+<Input
+  label="Số lượng"
+  name="quantity"
+  type="number"
+  value={formData.quantity}
+  onFocus={(e) => {
+    if (e.target.value === '0') e.target.value = '';
+  }}
+  onBlur={(e) => {
+    if (e.target.value === '') {
+      handleInputChange('quantity', 0);
+    } else {
+      handleInputChange('quantity', e.target.value);
+    }
+    handleBlur('quantity');
+  }}
+  onChange={(e) => handleInputChange('quantity', e.target.value)}
+  error={touched.quantity ? errors.quantity : ''}
+/>
+
+<Input
+  label="Giảm giá"
+  name="discount_percent"
+  type="number"
+  value={formData.discount_percent}
+  onFocus={(e) => {
+    if (e.target.value === '0') e.target.value = '';
+  }}
+  onBlur={(e) => {
+    if (e.target.value === '') {
+      handleInputChange('discount_percent', 0);
+    } else {
+      handleInputChange('discount_percent', e.target.value);
+    }
+    handleBlur('discount_percent');
+  }}
+  onChange={(e) => handleInputChange('discount_percent', e.target.value)}
+  error={touched.discount_percent ? errors.discount_percent : ''}
+/>
+
+
           </div>
 
           <div className="mb-4">
