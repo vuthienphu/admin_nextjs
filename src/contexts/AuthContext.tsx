@@ -106,7 +106,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const now = Date.now() / 1000;
       if (decoded.exp - now < 60) {
         try {
-          const response = await fetch('http://127.0.0.1:8000/api/refreshToken', {
+          const response = await fetch('http://149.28.159.177/refreshToken', {
             method: 'POST',
             headers: {
               'Authorization': `Bearer ${token}`,

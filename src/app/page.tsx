@@ -62,7 +62,7 @@ export default function AdminLoginPage() {
 
     try {
       // Gọi API Laravel JWT
-      const response = await fetch('http://127.0.0.1:8000/api/login', {
+      const response = await fetch('http://149.28.159.177/api/login', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -103,6 +103,8 @@ export default function AdminLoginPage() {
             </div>
             <h1 className="text-2xl font-bold text-gray-900">Admin System</h1>
             <p className="text-gray-600 mt-2">Hệ thống quản trị dành cho Admin</p>
+             <p className="text-gray-600 mt-2">Email: admin@gmail.com</p>
+              <p className="text-gray-600 mt-2">Mật khẩu: admin@123</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">

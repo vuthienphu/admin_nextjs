@@ -1,6 +1,6 @@
 import { isTokenExpired, decodeJWT } from '@/utils/jwt';
 
-const API_BASE = 'http://127.0.0.1:8000/api';
+const API_BASE = 'http://149.28.159.177/api';
 
 // Lấy token từ sessionStorage
 const getToken = (): string | null => {
